@@ -1,0 +1,15 @@
+{
+  "name": "wgta-samp-resources",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:seasons": "node scripts/build-season-banners.cjs",
+    "test:seasons": "node scripts/test-season-banners.cjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}
