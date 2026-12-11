@@ -1,4 +1,4 @@
-/* Render original open.mp banners with the approved WGTA seasonal artwork.
+/* Render original open.mp banners with the WGTA seasonal logo accessories.
  * No generated text or upscaled 320px logo: recolor the original full-size W.
  */
 const fs = require("node:fs/promises");
@@ -10,21 +10,15 @@ const W = 2508,
 const seasons = {
   halloween: {
     label: "Halloween",
-    color: "#ffad60",
-    art: "halloween-lowpoly-v4.png",
-    glow: "#a85020",
+    color: "#ff8a1f",
   },
   navidad: {
     label: "Navidad",
-    color: "#e45e70",
-    art: "navidad-tree-v3.png",
-    glow: "#9c4a45",
+    color: "#e84f4f",
   },
   pascuas: {
     label: "Pascuas",
-    color: "#91dfbc",
-    art: "pascuas-eggs-v3.png",
-    glow: "#4c926b",
+    color: "#34b27a",
   },
 };
 const image = (bytes, x, y, width, height) =>
@@ -66,14 +60,14 @@ async function main() {
   );
   const preview = [];
   for (const [season, design] of Object.entries(seasons)) {
-    const art = await fs.readFile(
-      path.join(root, "assets/seasons", design.art),
-    );
     for (const theme of ["dark", "light"]) {
       const original = await fs.readFile(
         path.join(root, `banner-${theme}.png`),
       );
-      let detail = `<ellipse cx="2190" cy="410" rx="450" ry="350" fill="url(#glow)"/>`;
+      // Solo los adornos del logo y los detalles chicos de la web (telaraña,
+      // murciélagos, luces, nieve, huevos colgantes): sin ilustración a la
+      // derecha ni brillo de color detrás.
+      let detail = "";
       if (season === "halloween") {
         const web =
           theme === "light"
@@ -91,13 +85,9 @@ async function main() {
         ]) {
           detail += `<g transform="rotate(${r} ${x + w / 2} ${y + w / 2})">${svgImage(shapes.bat, x, y, w, w * 0.778)}</g>`;
         }
-        detail += `<ellipse cx="2180" cy="576" rx="270" ry="20" fill="#08080a" opacity=".32" filter="url(#shadow)"/>`;
-        detail += image(art, 1790, 105, 700, 467);
       } else if (season === "navidad") {
         detail += christmasLights();
         detail += svgImage(shapes.hat, 1377, 91, 289, 235);
-        detail += `<ellipse cx="2200" cy="581" rx="220" ry="17" fill="#08080a" opacity=".24" filter="url(#shadow)"/>`;
-        detail += image(art, 1915, 65, 555, 555);
         for (let i = 0; i < 32; i++) {
           const x = (i * 431 + 97) % W,
             y = (i * 173 + 81) % H;
@@ -119,8 +109,6 @@ async function main() {
             200,
           );
         }
-        detail += `<ellipse cx="2160" cy="578" rx="270" ry="18" fill="#08080a" opacity=".25" filter="url(#shadow)"/>`;
-        detail += image(art, 1780, 119, 710, 473);
       }
       const output = `banner-${theme}-${season}.png`;
       const png = await raster(
